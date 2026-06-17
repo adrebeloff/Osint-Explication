@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSINT Démystifié — Guide Complet : Légalité, Outils & Limites</title>
+  <meta name="description" content="Tout ce que vous devez savoir sur l'OSINT : est-ce légal ? gratuit ? pourquoi des serveurs Discord sont bannis ? Sources officielles et explications claires." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0A0E1A;
+      --bg2:      #111827;
+      --bg3:      #1a2235;
+      --cyan:     #00D4FF;
+      --cyan-dim: rgba(0,212,255,0.12);
+      --green:    #00FF88;
+      --red:      #FF4D6A;
+      --orange:   #FF9500;
+      --yellow:   #FFD60A;
+      --text:     #E8EDF5;
+      --muted:    #8899AA;
+      --border:   rgba(255,255,255,0.08);
+      --radius:   12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,14,26,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1rem, 5vw, 3rem);
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; gap: 1rem;
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.1rem;
+      color: var(--cyan); text-decoration: none; white-space: nowrap;
+    }
+    .nav-logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.85rem;
+      font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-badge {
+      background: var(--cyan-dim); border: 1px solid var(--cyan);
+      color: var(--cyan); padding: .25rem .65rem; border-radius: 20px;
+      font-size: .75rem; font-weight: 600; white-space: nowrap;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: clamp(4rem,10vw,8rem) clamp(1rem,5vw,3rem) clamp(3rem,8vw,6rem);
+      text-align: center;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,212,255,.15) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,255,136,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--cyan-dim); border: 1px solid rgba(0,212,255,.3);
+      color: var(--cyan); padding: .3rem .9rem; border-radius: 20px;
+      font-size: .8rem; font-weight: 600; letter-spacing: .05em;
+      text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before { content: '●'; font-size: .5rem; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 700; line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 em { font-style: normal; color: var(--cyan); }
+
+    .hero-sub {
+      max-width: 640px; margin: 0 auto 2.5rem;
+      color: var(--muted); font-size: 1.05rem;
+    }
+
+    /* Terminal simulé */
+    .terminal {
+      display: inline-block;
+      background: #070B14;
+      border: 1px solid rgba(0,212,255,.25);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      text-align: left;
+      min-width: min(500px, 90vw);
+      box-shadow: 0 0 60px rgba(0,212,255,.08);
+    }
+    .terminal-bar {
+      display: flex; gap: .4rem; margin-bottom: .75rem;
+    }
+    .terminal-bar span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .dot-r { background: #FF5F57; }
+    .dot-y { background: #FFBD2E; }
+    .dot-g { background: #28C840; }
+    .terminal-line { color: var(--muted); margin-bottom: .3rem; }
+    .terminal-line .prompt { color: var(--cyan); }
+    .terminal-line .cmd { color: var(--text); }
+    .terminal-line .out { color: var(--green); }
+    .terminal-line .warn { color: var(--orange); }
+    .terminal-cursor {
+      display: inline-block; width: 8px; height: 1em;
+      background: var(--cyan); vertical-align: text-bottom;
+      animation: blink 1s infinite;
+    }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1rem,5vw,3rem); }
+    section { padding: clamp(3rem,7vw,5rem) 0; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      display: inline-flex; align-items: center; gap: .4rem;
+      color: var(--cyan); font-size: .75rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: .75rem;
+    }
+    .section-label::before { content: ''; width: 20px; height: 2px; background: var(--cyan); }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700; margin-bottom: 1rem;
+    }
+    h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem; font-weight: 600; margin-bottom: .5rem;
+    }
+    p { color: var(--muted); margin-bottom: 1rem; }
+    p strong { color: var(--text); }
+    a { color: var(--cyan); }
+
+    /* ─── CARDS ─── */
+    .cards { display: grid; gap: 1.25rem; }
+    .cards-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .cards-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .card:hover {
+      border-color: rgba(0,212,255,.3);
+      box-shadow: 0 0 30px rgba(0,212,255,.05);
+    }
+
+    /* ─── BADGES ─── */
+    .badge {
+      display: inline-flex; align-items: center; gap: .35rem;
+      padding: .25rem .7rem; border-radius: 20px;
+      font-size: .78rem; font-weight: 600; margin-bottom: .75rem;
+    }
+    .badge-green  { background: rgba(0,255,136,.12); color: var(--green);  border: 1px solid rgba(0,255,136,.3); }
+    .badge-red    { background: rgba(255,77,106,.12);  color: var(--red);    border: 1px solid rgba(255,77,106,.3); }
+    .badge-orange { background: rgba(255,149,0,.12);  color: var(--orange); border: 1px solid rgba(255,149,0,.3); }
+    .badge-cyan   { background: var(--cyan-dim);       color: var(--cyan);   border: 1px solid rgba(0,212,255,.3); }
+    .badge-yellow { background: rgba(255,214,10,.1);  color: var(--yellow); border: 1px solid rgba(255,214,10,.3); }
+
+    /* ─── DEFINITION BOX ─── */
+    .def-box {
+      background: var(--bg2);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+    }
+    .def-box .def-word {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cyan); font-size: .8rem;
+      text-transform: uppercase; letter-spacing: .1em;
+      margin-bottom: .4rem;
+    }
+    .def-box p { color: var(--text); margin: 0; font-size: 1.05rem; }
+
+    /* ─── LEGAL TABLE ─── */
+    .legal-grid { display: grid; gap: 1rem; }
+    .legal-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+    }
+    .legal-row-info h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-bottom: .2rem; }
+    .legal-row-info p { margin: 0; font-size: .9rem; }
+
+    /* ─── ACCORDION ─── */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: .75rem;
+    }
+    .accordion-trigger {
+      width: 100%; background: var(--bg2); border: none; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 1.5rem; text-align: left; color: var(--text);
+      font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 1rem;
+      transition: background .2s;
+    }
+    .accordion-trigger:hover { background: var(--bg3); }
+    .accordion-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--cyan-dim); border: 1px solid rgba(0,212,255,.3);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform .3s;
+      color: var(--cyan); font-size: .9rem;
+    }
+    .accordion-body {
+      display: none;
+      background: var(--bg);
+      padding: 0 1.5rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .accordion-body.open { display: block; }
+    .accordion-body p { margin-top: 1rem; }
+    .accordion-trigger.active .accordion-icon { transform: rotate(45deg); }
+
+    /* ─── OUTILS ─── */
+    .tool-tag {
+      display: inline-block;
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 6px; padding: .15rem .5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+      color: var(--muted); margin: .15rem;
+    }
+
+    /* ─── WARNING BOX ─── */
+    .warning-box {
+      background: rgba(255,149,0,.07);
+      border: 1px solid rgba(255,149,0,.25);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+      margin: 1.5rem 0;
+    }
+    .warning-box .wi { font-size: 1.4rem; flex-shrink: 0; }
+    .warning-box p { margin: 0; color: #FFBD6A; font-size: .95rem; }
+    .warning-box strong { color: var(--orange); }
+
+    .danger-box {
+      background: rgba(255,77,106,.07);
+      border: 1px solid rgba(255,77,106,.25);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+      margin: 1.5rem 0;
+    }
+    .danger-box .wi { font-size: 1.4rem; flex-shrink: 0; }
+    .danger-box p { margin: 0; color: #FF9BAD; font-size: .95rem; }
+    .danger-box strong { color: var(--red); }
+
+    .success-box {
+      background: rgba(0,255,136,.06);
+      border: 1px solid rgba(0,255,136,.2);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+      margin: 1.5rem 0;
+    }
+    .success-box .wi { font-size: 1.4rem; flex-shrink: 0; }
+    .success-box p { margin: 0; color: #7DFFBE; font-size: .95rem; }
+
+    /* ─── SOURCES ─── */
+    .source-list { list-style: none; }
+    .source-list li {
+      padding: .9rem 1.25rem;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: .6rem;
+      display: flex; align-items: center; gap: .75rem;
+      transition: border-color .2s;
+    }
+    .source-list li:hover { border-color: rgba(0,212,255,.3); }
+    .source-list li .src-icon {
+      width: 32px; height: 32px; background: var(--cyan-dim);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1rem;
+    }
+    .source-list li a { color: var(--cyan); font-weight: 500; font-size: .95rem; }
+    .source-list li span { display: block; color: var(--muted); font-size: .82rem; }
+
+    /* ─── DISCORD SECTION ─── */
+    .discord-reasons { display: grid; gap: .75rem; }
+    .reason-row {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.25rem;
+    }
+    .reason-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(255,77,106,.15); border: 1px solid rgba(255,77,106,.4);
+      color: var(--red); font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: .85rem; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .reason-row h4 { margin-bottom: .2rem; font-size: .95rem; }
+    .reason-row p { margin: 0; font-size: .88rem; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem clamp(1rem,5vw,3rem);
+      text-align: center;
+    }
+    .footer-inner { max-width: 1100px; margin: 0 auto; }
+    .footer-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.1rem; color: var(--cyan);
+      margin-bottom: .5rem;
+    }
+    footer p { font-size: .82rem; color: var(--muted); margin: 0; }
+    .footer-legal { margin-top: 1rem; font-size: .78rem; color: #566070; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .legal-row { grid-template-columns: 1fr; }
+      .legal-row .badge { justify-self: start; }
+    }
+
+    /* ─── HIGHLIGHT ─── */
+    .hl { color: var(--cyan); }
+    .hl-green { color: var(--green); }
+    .hl-red { color: var(--red); }
+    .hl-orange { color: var(--orange); }
+
+    /* ─── ICON CIRCLE ─── */
+    .icon-circle {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 1rem; flex-shrink: 0;
+    }
+    .ic-cyan   { background: var(--cyan-dim); }
+    .ic-green  { background: rgba(0,255,136,.1); }
+    .ic-red    { background: rgba(255,77,106,.1); }
+    .ic-orange { background: rgba(255,149,0,.1); }
+
+    /* scroll reveal */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .5s; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ─── PRICE TABLE ─── */
+    .price-table {
+      width: 100%; border-collapse: collapse;
+      background: var(--bg2); border-radius: var(--radius); overflow: hidden;
+    }
+    .price-table th {
+      background: var(--bg3); padding: .85rem 1rem;
+      text-align: left; font-family: 'Space Grotesk', sans-serif;
+      font-size: .85rem; font-weight: 600; color: var(--muted);
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .price-table td {
+      padding: .8rem 1rem; border-top: 1px solid var(--border);
+      font-size: .9rem; color: var(--text);
+    }
+    .price-table tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* ─── QUOTE ─── */
+    blockquote {
+      border-left: 3px solid var(--cyan);
+      padding: 1rem 1.5rem;
+      background: var(--cyan-dim);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.5rem 0;
+      font-style: italic; color: var(--text);
+    }
+    blockquote cite {
+      display: block; margin-top: .5rem;
+      font-size: .8rem; color: var(--muted); font-style: normal;
+    }
+
+    /* Image explicative fake */
+    .schema-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      margin: 1.5rem 0;
+    }
+    .schema-flow {
+      display: flex; align-items: center; justify-content: center;
+      gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .schema-node {
+      background: var(--bg3);
+      border: 1px solid rgba(0,212,255,.25);
+      border-radius: 8px; padding: .6rem 1rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: .88rem;
+    }
+    .schema-arrow { color: var(--cyan); font-size: 1.2rem; }
+    .schema-caption { color: var(--muted); font-size: .82rem; }
+
+    /* Pyramid viz */
+    .pyramid { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 1.5rem 0; }
+    .pyr-row {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px; font-size: .85rem; font-weight: 600;
+      font-family: 'Space Grotesk', sans-serif; padding: .6rem;
+      text-align: center; transition: filter .2s;
+    }
+    .pyr-row:hover { filter: brightness(1.2); }
+    .pyr-1 { width: 100%; background: rgba(255,77,106,.2);  color: var(--red);    border: 1px solid rgba(255,77,106,.4); }
+    .pyr-2 { width: 80%;  background: rgba(255,149,0,.15); color: var(--orange); border: 1px solid rgba(255,149,0,.35); }
+    .pyr-3 { width: 60%;  background: rgba(255,214,10,.1); color: var(--yellow); border: 1px solid rgba(255,214,10,.3); }
+    .pyr-4 { width: 40%;  background: rgba(0,255,136,.1);  color: var(--green);  border: 1px solid rgba(0,255,136,.25); }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#"><span>OSINT</span>·FR</a>
+    <ul class="nav-links">
+      <li><a href="#definition">Définition</a></li>
+      <li><a href="#gratuit">Gratuit ?</a></li>
+      <li><a href="#legal">Légalité</a></li>
+      <li><a href="#illegal">Illégal</a></li>
+      <li><a href="#bans">Sites bannis</a></li>
+      <li><a href="#discord">Discord</a></li>
+      <li><a href="#outils">Outils</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+    <span class="nav-badge">🇫🇷 Droit français</span>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<header class="hero">
+  <div class="hero-eyebrow">Guide de référence — Mis à jour 2025</div>
+  <h1>L'<em>OSINT</em> démystifié<br>Ce que vous devez savoir</h1>
+  <p class="hero-sub">Est-ce légal ? Gratuit ? Pourquoi des serveurs Discord sont bannis ? Toutes les réponses claires, sourcées, sans jargon inutile.</p>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+    </div>
+    <div class="terminal-line"><span class="prompt">$</span> <span class="cmd">whois osint.fr</span></div>
+    <div class="terminal-line"><span class="out">» OSINT = Open Source INTelligence</span></div>
+    <div class="terminal-line"><span class="out">» Sources : publiques &amp; légales ✓</span></div>
+    <div class="terminal-line"><span class="warn">» ⚠ La méthode peut être mal utilisée</span></div>
+    <div class="terminal-line"><span class="prompt">$</span> <span class="terminal-cursor"></span></div>
+  </div>
+</header>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 1 : DÉFINITION                 -->
+<!-- ─────────────────────────────────────── -->
+<section id="definition">
+  <div class="container">
+    <div class="section-label">01 — Définition</div>
+    <h2>C'est quoi l'OSINT, exactement ?</h2>
+
+    <div class="def-box">
+      <div class="def-word">// Définition officielle (OTAN / Intelligence Community)</div>
+      <p><strong>OSINT (Open Source INTelligence)</strong> désigne la collecte, l'analyse et l'exploitation d'informations provenant exclusivement de <strong>sources ouvertes et publiquement accessibles</strong> : internet, réseaux sociaux, bases de données publiques, médias, documents officiels, images satellites commerciales, etc.</p>
+    </div>
+
+    <div class="schema-box">
+      <div class="schema-flow">
+        <div class="schema-node">📰 Médias / Presse</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node">🌐 Sites web</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node">📱 Réseaux sociaux</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node" style="border-color:var(--cyan);color:var(--cyan)">🔍 Analyste OSINT</div>
+      </div>
+      <div class="schema-flow">
+        <div class="schema-node">🗺️ Images satellites</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node">📑 Bases de données publiques</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node">📚 Archives / Registres</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node" style="border-color:var(--cyan);color:var(--cyan)">📊 Renseignement</div>
+      </div>
+      <p class="schema-caption">L'OSINT combine des sources 100 % publiques pour en extraire du renseignement exploitable</p>
+    </div>
+
+    <div class="cards cards-3">
+      <div class="card reveal">
+        <div class="icon-circle ic-cyan">🏛️</div>
+        <h3>Origine militaire &amp; gouvernementale</h3>
+        <p>L'OSINT est utilisé depuis la 2ᵉ Guerre mondiale. La CIA, Interpol, les services de renseignement européens en font un usage intensif. <strong>80 % du renseignement produit par la CIA proviendrait de sources ouvertes</strong> selon d'anciens responsables.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-circle ic-green">👥</div>
+        <h3>Usage civil démocratisé</h3>
+        <p>Depuis les années 2010, des communautés comme <strong>Bellingcat</strong> ont popularisé l'OSINT pour le journalisme d'investigation, la vérification des faits (fact-checking) et la recherche académique.</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon-circle ic-orange">⚙️</div>
+        <h3>Cybersécurité (OSINT offensif)</h3>
+        <p>Les pentesters et hackers éthiques utilisent l'OSINT comme <strong>première phase d'une attaque simulée</strong> (reconnaissance) pour cartographier la surface d'exposition d'une cible légitime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 2 : GRATUIT ?                  -->
+<!-- ─────────────────────────────────────── -->
+<section id="gratuit">
+  <div class="container">
+    <div class="section-label">02 — Coût</div>
+    <h2>L'OSINT est-il gratuit ?</h2>
+
+    <div class="success-box">
+      <div class="wi">✅</div>
+      <p><strong>Réponse courte : OUI, en très grande partie.</strong> Les techniques et outils fondamentaux sont gratuits et accessibles à tous. Il existe cependant des outils premium qui accélèrent ou approfondissent les recherches.</p>
+    </div>
+
+    <p>Le principe même de l'OSINT repose sur des sources <em>ouvertes</em> (open source), donc gratuites par nature. La plupart des outils de la communauté sont open-source et gratuits. Voici un tableau comparatif :</p>
+
+    <div style="overflow-x:auto; margin: 1.5rem 0;">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th>Outil / Ressource</th>
+            <th>Prix</th>
+            <th>Usage</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Google Dorks</td><td>Gratuit</td><td>Recherche avancée</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>Shodan (basique)</td><td>Gratuit / 49$/mois pro</td><td>Appareils exposés sur internet</td><td><span class="badge badge-yellow" style="margin:0">⚡ Freemium</span></td></tr>
+          <tr><td>TheHarvester</td><td>Gratuit / Open Source</td><td>Emails, domaines, IPs</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>Maltego (CE)</td><td>Gratuit (limité) / 999€/an</td><td>Cartographie de liens</td><td><span class="badge badge-yellow" style="margin:0">⚡ Freemium</span></td></tr>
+          <tr><td>Wayback Machine</td><td>Gratuit</td><td>Archives web</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>SpiderFoot</td><td>Gratuit / Open Source</td><td>Reconnaissance automatisée</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>OSINT Framework</td><td>Gratuit</td><td>Répertoire d'outils</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>Pipl / Spokeo</td><td>Payant (USA)</td><td>Recherche de personnes</td><td><span class="badge badge-red" style="margin:0">💰 Payant</span></td></tr>
+          <tr><td>Intelligence X</td><td>Gratuit limité / Pro</td><td>Données leakées, Tor, archives</td><td><span class="badge badge-yellow" style="margin:0">⚡ Freemium</span></td></tr>
+          <tr><td>WHOIS / Registres</td><td>Gratuit</td><td>Propriété de domaines</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>ExifTool</td><td>Gratuit / Open Source</td><td>Métadonnées de fichiers</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+          <tr><td>Recon-ng</td><td>Gratuit / Open Source</td><td>Framework de reconnaissance</td><td><span class="badge badge-green" style="margin:0">✓ Gratuit</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warning-box">
+      <div class="wi">⚠️</div>
+      <p><strong>Attention :</strong> certains outils "gratuits" comme Have I Been Pwned ou Dehashed permettent de vérifier si vos données ont fuité. Leur usage pour <em>cibler</em> quelqu'un est une autre question (voir section légalité). La gratuité de l'outil ne rend pas toute utilisation légale.</p>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card reveal">
+        <div class="badge badge-green">✓ Ce qui est toujours gratuit</div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:.5rem">
+          <li>🔍 Moteurs de recherche et Google Dorks</li>
+          <li>🗺️ Google Maps / Street View / Earth</li>
+          <li>📂 Archives web (Wayback Machine)</li>
+          <li>📋 Registres publics (INPI, BODACC, RCS)</li>
+          <li>📡 Données WHOIS et DNS</li>
+          <li>🐦 Recherche avancée sur les réseaux sociaux</li>
+          <li>🛠️ La quasi-totalité des outils open-source</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <div class="badge badge-orange">💰 Ce qui peut devenir payant</div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:.5rem">
+          <li>🔭 Shodan Pro (plus de requêtes, API)</li>
+          <li>🕸️ Maltego (graphes complets)</li>
+          <li>🧬 Accès à des bases de données enrichies</li>
+          <li>🛰️ Images satellites haute résolution récentes</li>
+          <li>📊 Outils d'analyse de réseaux sociaux à grande échelle</li>
+          <li>🔐 Accès à des dumps de données vérifiées</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 3 : LÉGALITÉ                   -->
+<!-- ─────────────────────────────────────── -->
+<section id="legal">
+  <div class="container">
+    <div class="section-label">03 — Cadre légal</div>
+    <h2>L'OSINT est-il légal ?</h2>
+
+    <div class="success-box">
+      <div class="wi">⚖️</div>
+      <p><strong>Réponse courte : OUI, dans la grande majorité des cas.</strong> L'OSINT en lui-même — collecter et analyser des informations publiques — est parfaitement légal en France et dans l'UE. C'est l'<em>usage</em> que vous en faites qui peut devenir illégal.</p>
+    </div>
+
+    <blockquote>
+      « Le renseignement d'origine sources ouvertes (ROSO) ne viole pas la vie privée dès lors qu'il se limite aux informations librement accessibles au public. »
+      <cite>— Secrétariat Général de la Défense et de la Sécurité Nationale (SGDSN), France</cite>
+    </blockquote>
+
+    <h3 style="margin-top:1.5rem; margin-bottom:1rem;">Ce qui encadre l'OSINT en France</h3>
+
+    <div class="legal-grid">
+      <div class="legal-row reveal">
+        <div class="legal-row-info">
+          <h4>Règlement Général sur la Protection des Données (RGPD)</h4>
+          <p>Même des données publiques restent des données personnelles. Leur collecte systématique et leur traitement automatisé nécessitent une base légale (intérêt légitime, consentement, etc.). Le RGPD s'applique dès lors que vous traitez des données de personnes dans l'UE.</p>
+          <p><span class="tool-tag">Art. 6 RGPD</span> <span class="tool-tag">Art. 17 RGPD</span> <span class="tool-tag">CNIL</span></p>
+        </div>
+        <span class="badge badge-orange">⚠️ À respecter</span>
+      </div>
+
+      <div class="legal-row reveal">
+        <div class="legal-row-info">
+          <h4>Loi Informatique et Libertés (1978, modifiée 2018)</h4>
+          <p>Toute base de données contenant des informations nominatives est soumise à la réglementation française. La collecte à des fins malveillantes, le fichage de personnes, ou le traitement de données sensibles (santé, opinions politiques) sont strictement encadrés.</p>
+          <p><span class="tool-tag">Loi n°78-17</span> <span class="tool-tag">CNIL</span></p>
+        </div>
+        <span class="badge badge-orange">⚠️ À respecter</span>
+      </div>
+
+      <div class="legal-row reveal">
+        <div class="legal-row-info">
+          <h4>Code Pénal — Atteinte à la vie privée (Art. 226-1 à 226-7)</h4>
+          <p>L'article 226-1 punit de <strong>1 an d'emprisonnement et 45 000 € d'amende</strong> le fait de porter atteinte à la vie privée d'autrui. La surveillance, l'interception, la captation de sons ou images sans consentement sont des infractions pénales.</p>
+          <p><span class="tool-tag">Art. 226-1 CP</span></p>
+        </div>
+        <span class="badge badge-red">🚫 Interdit si violé</span>
+      </div>
+
+      <div class="legal-row reveal">
+        <div class="legal-row-info">
+          <h4>Loi de programmation militaire (LPM) &amp; Loi Renseignement 2015</h4>
+          <p>Ces lois définissent le cadre dans lequel les services de l'État peuvent pratiquer l'OSINT. Elles ne s'appliquent pas aux civils mais montrent que l'OSINT est une pratique officiellement reconnue et encadrée en France.</p>
+          <p><span class="tool-tag">Loi 2015-912</span></p>
+        </div>
+        <span class="badge badge-cyan">ℹ️ Contexte</span>
+      </div>
+
+      <div class="legal-row reveal">
+        <div class="legal-row-info">
+          <h4>Loi pour la Confiance dans l'Économie Numérique (LCEN)</h4>
+          <p>Encadre la responsabilité des acteurs du numérique. Pertinent pour la diffusion de contenus collectés via OSINT : republier des informations privées ou diffamatoires peut engager votre responsabilité.</p>
+          <p><span class="tool-tag">Loi n°2004-575</span></p>
+        </div>
+        <span class="badge badge-orange">⚠️ À respecter</span>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;">
+      <h3>La pyramide de légalité OSINT</h3>
+      <p>Plus on monte dans la pyramide, plus le risque légal augmente :</p>
+      <div class="pyramid">
+        <div class="pyr-row pyr-1" style="font-size:.8rem">🔴 Doxxing · Harcèlement · Extorsion · Accès frauduleux — <strong>ILLÉGAL</strong></div>
+        <div class="pyr-row pyr-2">🟠 Collecte ciblée sur personne privée sans motif légitime — <strong>Zone grise</strong></div>
+        <div class="pyr-row pyr-3">🟡 Agrégation de données publiques avec profiling — <strong>RGPD en jeu</strong></div>
+        <div class="pyr-row pyr-4">🟢 Recherche sur sources ouvertes, usage éthique — <strong>LÉGAL</strong></div>
+      </div>
+      <p class="schema-caption" style="text-align:center">Pyramide de risque légal — les bases vertes sont la pratique standard et légale</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 4 : CE QUI EST ILLÉGAL         -->
+<!-- ─────────────────────────────────────── -->
+<section id="illegal">
+  <div class="container">
+    <div class="section-label">04 — Limites légales</div>
+    <h2>Qu'est-ce qui est illégal ?</h2>
+
+    <div class="danger-box">
+      <div class="wi">🚨</div>
+      <p><strong>Point crucial :</strong> ce n'est jamais l'outil qui est illégal, c'est l'<em>intention</em> et l'<em>usage</em>. Utiliser Shodan pour cartographier ses propres serveurs = légal. L'utiliser pour accéder sans autorisation aux systèmes d'autrui = illégal.</p>
+    </div>
+
+    <div class="cards cards-2">
+      <div class="card reveal">
+        <div class="badge badge-red">🚫 STRICTEMENT ILLÉGAL</div>
+        <div class="discord-reasons">
+          <div class="reason-row">
+            <div class="reason-num">1</div>
+            <div>
+              <h4>Doxxing</h4>
+              <p>Publier des informations privées (adresse, téléphone, lieu de travail) pour nuire à une personne, même si ces infos sont "publiques". Punissable sous l'Art. 226-1 CP + harcèlement.</p>
+            </div>
+          </div>
+          <div class="reason-row">
+            <div class="reason-num">2</div>
+            <div>
+              <h4>Accès frauduleux à un système informatique</h4>
+              <p>Utiliser l'OSINT pour pénétrer dans un système sans autorisation. Art. 323-1 CP : <strong>2 ans de prison + 60 000 €</strong> d'amende.</p>
+            </div>
+          </div>
+          <div class="reason-row">
+            <div class="reason-num">3</div>
+            <div>
+              <h4>Harcèlement via OSINT</h4>
+              <p>Traquer, surveiller, collecter des informations sur quelqu'un pour le harceler (cyberstalking). Art. 222-33-2-2 CP.</p>
+            </div>
+          </div>
+          <div class="reason-row">
+            <div class="reason-num">4</div>
+            <div>
+              <h4>Usurpation d'identité</h4>
+              <p>Utiliser des informations collectées pour se faire passer pour quelqu'un d'autre. Art. 226-4-1 CP : <strong>1 an + 15 000 €</strong>.</p>
+            </div>
+          </div>
+          <div class="reason-row">
+            <div class="reason-num">5</div>
+            <div>
+              <h4>Extorsion / Chantage</h4>
+              <p>Menacer de publier des informations collectées via OSINT pour obtenir de l'argent ou un avantage. Art. 312-1 CP : jusqu'à <strong>7 ans de prison</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="badge badge-orange">⚠️ ZONE GRISE — Risqué</div>
+        <div class="discord-reasons">
+          <div class="reason-row" style="border-color:rgba(255,149,0,.2)">
+            <div class="reason-num" style="background:rgba(255,149,0,.15);border-color:rgba(255,149,0,.4);color:var(--orange)">!</div>
+            <div>
+              <h4>Scraping massif de profils</h4>
+              <p>Collecter en masse des données sur LinkedIn, Facebook ou autres viole les CGU de ces plateformes et potentiellement le RGPD (données personnelles).</p>
+            </div>
+          </div>
+          <div class="reason-row" style="border-color:rgba(255,149,0,.2)">
+            <div class="reason-num" style="background:rgba(255,149,0,.15);border-color:rgba(255,149,0,.4);color:var(--orange)">!</div>
+            <div>
+              <h4>Utilisation de données leakées</h4>
+              <p>Consulter des bases de données volées (ex: Have I Been Pwned pour soi-même = ok, l'utiliser pour accéder au compte d'autrui = illégal).</p>
+            </div>
+          </div>
+          <div class="reason-row" style="border-color:rgba(255,149,0,.2)">
+            <div class="reason-num" style="background:rgba(255,149,0,.15);border-color:rgba(255,149,0,.4);color:var(--orange)">!</div>
+            <div>
+              <h4>Partage non consenti d'informations agrégées</h4>
+              <p>Même si chaque info est publique, l'agrégation et le partage d'un profil complet d'une personne privée peut constituer une atteinte à la vie privée.</p>
+            </div>
+          </div>
+          <div class="reason-row" style="border-color:rgba(255,149,0,.2)">
+            <div class="reason-num" style="background:rgba(255,149,0,.15);border-color:rgba(255,149,0,.4);color:var(--orange)">!</div>
+            <div>
+              <h4>Recoupement sur mineur</h4>
+              <p>Tout recoupement d'informations sur un mineur est extrêmement sensible et peut engager des poursuites graves.</p>
+            </div>
+          </div>
+          <div class="reason-row" style="border-color:rgba(255,149,0,.2)">
+            <div class="reason-num" style="background:rgba(255,149,0,.15);border-color:rgba(255,149,0,.4);color:var(--orange)">!</div>
+            <div>
+              <h4>Géolocalisation sans consentement</h4>
+              <p>Tracer les déplacements d'une personne via OSINT (photos EXIF, check-ins, etc.) sans autorisation pose des problèmes légaux sérieux.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="schema-box" style="margin-top:2rem;">
+      <h3 style="margin-bottom:1.5rem">🧭 La règle d'or : le test du « motif légitime »</h3>
+      <div class="schema-flow">
+        <div class="schema-node">❓ Je veux faire une recherche OSINT</div>
+        <div class="schema-arrow">→</div>
+        <div class="schema-node">Ai-je un motif légitime ?</div>
+      </div>
+      <br>
+      <div class="schema-flow" style="gap:1.5rem">
+        <div style="text-align:center">
+          <div class="schema-node" style="border-color:var(--green);color:var(--green);margin-bottom:.5rem">✅ OUI</div>
+          <p style="font-size:.82rem;max-width:200px">Journalisme, enquête sur soi-même, cybersécurité autorisée, académique, intérêt public</p>
+        </div>
+        <div style="text-align:center">
+          <div class="schema-node" style="border-color:var(--red);color:var(--red);margin-bottom:.5rem">🚫 NON</div>
+          <p style="font-size:.82rem;max-width:200px">Satisfaire sa curiosité sur un inconnu, nuire, contrôler quelqu'un, harceler</p>
+        </div>
+      </div>
+      <p class="schema-caption" style="margin-top:1rem">Le motif légitime est le critère central en droit français et européen pour évaluer la légalité d'une démarche OSINT</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 5b : SITES & OUTILS BANNIS     -->
+<!-- ─────────────────────────────────────── -->
+<section id="bans">
+  <div class="container">
+    <div class="section-label">05 — Sites &amp; Outils bannis</div>
+    <h2>Pourquoi des outils et sites OSINT se font bannir ?</h2>
+
+    <p>Des outils très connus dans la communauté OSINT finissent par être <strong>supprimés, bloqués ou bannis</strong> par les plateformes, les stores d'applications ou les hébergeurs. Voici pourquoi.</p>
+
+    <div class="danger-box">
+      <div class="wi">🚨</div>
+      <p><strong>Principe clé :</strong> un outil OSINT ne se fait pas bannir parce qu'il est puissant — il se fait bannir parce qu'il <em>viole les conditions d'utilisation</em> d'une plateforme tierce, facilite des activités illégales, ou est utilisé massivement de façon abusive.</p>
+    </div>
+
+    <h3 style="margin:1.5rem 0 1rem">🔍 Cas concrets d'outils et sites bannis ou supprimés</h3>
+
+    <div class="discord-reasons">
+
+      <div class="reason-row">
+        <div class="reason-num">1</div>
+        <div>
+          <h4>Sherlock &amp; outils de recherche de pseudo — bloqués par les plateformes</h4>
+          <p>Des outils comme <strong>Sherlock</strong> ou <strong>Maigret</strong> permettent de retrouver tous les comptes liés à un pseudo sur des centaines de sites. Twitter/X, Instagram et TikTok ont progressivement <strong>bloqué les IPs</strong> qui font du scraping massif via ces outils et ont renforcé leurs captchas. L'outil lui-même n'est pas banni, mais les plateformes ciblées le rendent inutilisable à grande échelle.</p>
+          <p><span class="tool-tag">Violation CGU des plateformes</span> <span class="tool-tag">Anti-scraping</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">2</div>
+        <div>
+          <h4>Maltego — restreint car utilisé dans des cyberattaques</h4>
+          <p><strong>Maltego</strong> est un outil légitime, mais il a été massivement utilisé dans des phases de reconnaissance avant des cyberattaques. Résultat : certaines entreprises et gouvernements <strong>bloquent ses requêtes</strong> au niveau réseau, et des hébergeurs refusent d'héberger des instances publiques non autorisées. Maltego a dû renforcer son système de vérification des comptes.</p>
+          <p><span class="tool-tag">Abus par des acteurs malveillants</span> <span class="tool-tag">Blocage réseau</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">3</div>
+        <div>
+          <h4>Sites de "people search" fermés ou bloqués en Europe</h4>
+          <p>Des sites comme <strong>Spokeo, Pipl, BeenVerified</strong> (très populaires aux USA) sont soit <strong>bloqués</strong>, soit inutilisables depuis l'Europe à cause du <strong>RGPD</strong>. La CNIL et ses équivalents européens ont contraint ces plateformes à retirer les données de citoyens européens ou à bloquer l'accès depuis l'UE. Certains ont simplement fermé leur service européen.</p>
+          <p><span class="tool-tag">RGPD</span> <span class="tool-tag">Mise en demeure CNIL</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">4</div>
+        <div>
+          <h4>Sites de leaks &amp; "paste" supprimés (Pastebin, Ghostbin…)</h4>
+          <p>Des sites comme <strong>Ghostbin</strong> ont été fermés car ils hébergeaient massivement des bases de données volées (logins, mots de passe, données personnelles). <strong>Pastebin</strong> a restreint l'accès aux "pastes" non listés après des pressions légales. Ces sites sont régulièrement supprimés par leurs hébergeurs sous pression des autorités ou de <strong>DMCA / notices légales</strong>.</p>
+          <p><span class="tool-tag">Données volées</span> <span class="tool-tag">Pression légale</span> <span class="tool-tag">DMCA</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">5</div>
+        <div>
+          <h4>Doxbin — supprimé et recréé en boucle</h4>
+          <p><strong>Doxbin</strong> est le cas le plus connu : un site dédié au partage de "dox" (informations personnelles de victimes). Il a été <strong>saisi par le FBI</strong> en 2022, son admin arrêté. Le site a depuis été recréé sur le dark web. Ce type de site n'est pas de l'OSINT — c'est du doxxing illégal déguisé en "recherche d'informations".</p>
+          <p><span class="tool-tag">Saisi FBI 2022</span> <span class="tool-tag">Doxxing illégal</span> <span class="tool-tag">Dark web</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">6</div>
+        <div>
+          <h4>Extensions de navigateur OSINT — retirées des stores</h4>
+          <p>Plusieurs extensions Chrome/Firefox (comme des outils de reverse image search avancés ou de scraping de profils LinkedIn) ont été <strong>retirées du Chrome Web Store</strong> ou du Mozilla Add-ons store. Raisons : violation des politiques de collecte de données des stores, utilisation de permissions excessives, ou signalements massifs d'abus.</p>
+          <p><span class="tool-tag">Google Play Policy</span> <span class="tool-tag">Permissions excessives</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">7</div>
+        <div>
+          <h4>Intelligence X — partiellement banni par certains FAI</h4>
+          <p><strong>Intelligence X</strong> (intelx.io) indexe des données du dark web, des leaks, et des archives sensibles. Certains <strong>fournisseurs d'accès internet et pare-feux d'entreprise</strong> le bloquent automatiquement car son contenu inclut des données volées. L'accès aux fonctionnalités avancées est restreint aux professionnels vérifiés.</p>
+          <p><span class="tool-tag">Blocage FAI</span> <span class="tool-tag">Accès restreint pro</span></p>
+        </div>
+      </div>
+
+      <div class="reason-row">
+        <div class="reason-num">8</div>
+        <div>
+          <h4>Bots Discord OSINT — bannis par Discord</h4>
+          <p>De nombreux bots Discord proposaient des commandes OSINT (recherche de pseudo, lookup d'IP, vérification d'email...). Discord a massivement banni ces bots car ils <strong>agrégaient et exposaient des données personnelles</strong> en violation des CGU, et certains récupéraient les données des serveurs Discord eux-mêmes (tokens, IDs, historiques).</p>
+          <p><span class="tool-tag">Violation CGU Discord</span> <span class="tool-tag">Collecte de données non consentie</span></p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="schema-box" style="margin-top:2rem">
+      <h3 style="margin-bottom:1.25rem">⚙️ Pourquoi une plateforme bloque ou supprime un outil OSINT</h3>
+      <div class="cards cards-3" style="text-align:left">
+        <div class="card" style="border-color:rgba(255,77,106,.2)">
+          <div class="badge badge-red">Raison légale</div>
+          <p style="font-size:.88rem">Injonction d'un tribunal, saisie par les autorités (FBI, Europol, OCLTIC...), mise en demeure CNIL/RGPD, plainte d'une entreprise pour violation de CGU.</p>
+        </div>
+        <div class="card" style="border-color:rgba(255,149,0,.2)">
+          <div class="badge badge-orange">Raison technique</div>
+          <p style="font-size:.88rem">Blocage d'IP par les plateformes cibles, rate limiting agressif, CAPTCHAs, détection de comportement automatisé, blacklist de User-Agents.</p>
+        </div>
+        <div class="card" style="border-color:rgba(0,212,255,.2)">
+          <div class="badge badge-cyan">Raison commerciale</div>
+          <p style="font-size:.88rem">Pression d'hébergeurs refusant certains contenus, déréférencement Google, retrait des stores d'applications, fermeture de comptes de paiement (Stripe/PayPal).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <div class="wi">⚠️</div>
+      <p><strong>À retenir :</strong> quand un site ou outil OSINT disparaît, c'est rarement "parce que les autorités ont peur de la vérité". C'est presque toujours parce qu'il <strong>violait des lois ou des CGU</strong> de façon répétée. Les outils légitimes et éthiques (Bellingcat, OSINT Framework, Shodan, etc.) existent depuis des années sans être supprimés.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 5 : POURQUOI DISCORD BANNIS    -->
+<!-- ─────────────────────────────────────── -->
+<section id="discord">
+  <div class="container">
+    <div class="section-label">05 — Discord &amp; Bans</div>
+    <h2>Pourquoi tant de serveurs OSINT sont bannis ?</h2>
+
+    <p>C'est <strong>l'une des questions les plus posées</strong> dans les communautés francophones. La réponse est multifactorielle — voici les causes réelles des bans de serveurs Discord liés à l'OSINT :</p>
+
+    <div class="warning-box">
+      <div class="wi">⚠️</div>
+      <p>Discord interdit explicitement dans ses <strong>Conditions d'Utilisation</strong> et ses <strong>Lignes directrices de la communauté</strong> : le doxxing, le harcèlement, le partage d'informations personnelles non consenties, et la facilitation d'activités illégales. Beaucoup de serveurs OSINT enfreignent ces règles.</p>
+    </div>
+
+    <div class="discord-reasons" style="margin-top:1.5rem">
+      <div class="reason-row">
+        <div class="reason-num">1</div>
+        <div>
+          <h4>Partage de données personnelles non consenties (Doxxing)</h4>
+          <p>La raison principale. Des membres publient adresses, numéros de téléphone, lieux de travail de personnes ciblées. Discord considère cela comme du doxxing, explicitement interdit par ses CGU (section « Comportement dangereux et nuisible »). Un seul post suffit à mettre en danger tout le serveur.</p>
+        </div>
+      </div>
+      <div class="reason-row">
+        <div class="reason-num">2</div>
+        <div>
+          <h4>Partage de "leaks" et de bases de données volées</h4>
+          <p>Certains serveurs OSINT dérivent vers le partage de databases issues de piratages (combo-lists, credentials). Discord supprime immédiatement ces serveurs car c'est illégal (recel de données volées + violation du CFAA/lois équivalentes).</p>
+        </div>
+      </div>
+      <div class="reason-row">
+        <div class="reason-num">3</div>
+        <div>
+          <h4>Facilitation de harcèlement coordonné</h4>
+          <p>Des serveurs sont utilisés pour organiser des campagnes de harcèlement où l'OSINT sert à "trouver" des victimes. Discord (et des ONG comme le Safety Trust) signalent et suppriment ces serveurs.</p>
+        </div>
+      </div>
+      <div class="reason-row">
+        <div class="reason-num">4</div>
+        <div>
+          <h4>Liens vers des outils de hacking / RAT / Malwares</h4>
+          <p>Certains salons "OSINT" se transforment en places de marché pour outils malveillants. La frontière entre OSINT légal et cyberattaque est souvent franchie dans ces espaces.</p>
+        </div>
+      </div>
+      <div class="reason-row">
+        <div class="reason-num">5</div>
+        <div>
+          <h4>Signalements massifs (mass reports)</h4>
+          <p>Des groupes adverses organisent des signalements coordonnés contre des serveurs OSINT, même légaux. Discord automatise parfois ses réponses aux signalements, ce qui peut mener à des bans "par erreur" de serveurs respectueux des règles.</p>
+        </div>
+      </div>
+      <div class="reason-row">
+        <div class="reason-num">6</div>
+        <div>
+          <h4>Manque de modération &amp; ambiguïté du contenu</h4>
+          <p>Les serveurs OSINT sans modération stricte deviennent rapidement incontrôlables. Un seul message violant les CGU dans un salon public peut entraîner le ban du serveur entier si un modérateur Discord examine le contenu.</p>
+        </div>
+      </div>
+      <div class="reason-row">
+        <div class="reason-num">7</div>
+        <div>
+          <h4>Proximité avec la scène "doxbin" / "skid"</h4>
+          <p>Dans la scène francophone notamment, des serveurs se réclament de l'OSINT mais opèrent en réalité comme des places de doxxing ou des communautés de script kiddies. Discord les supprime activement suite à des partenariats avec des plateformes de signalement.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards cards-2" style="margin-top:2rem">
+      <div class="card">
+        <div class="badge badge-green">✅ Comment un serveur OSINT reste en ligne</div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:.6rem; margin-top:.5rem">
+          <li>🔒 Règles strictes avec modération active 24/7</li>
+          <li>🚫 Zéro tolérance pour le doxxing et les leaks</li>
+          <li>📋 Vérification des membres (anti-bot, anti-troll)</li>
+          <li>📚 Focus sur l'apprentissage, pas sur les "cibles"</li>
+          <li>⚖️ Rappel régulier du cadre légal aux membres</li>
+          <li>📩 Canaux privés pour sujets sensibles légitimes</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="badge badge-red">🚫 Ce qui fait tomber un serveur</div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:.6rem; margin-top:.5rem">
+          <li>📍 Partage d'adresses / infos personnelles</li>
+          <li>💾 Distribution de bases de données leakées</li>
+          <li>🎯 Demandes "trouve moi cette personne"</li>
+          <li>🛠️ Partage d'outils malveillants</li>
+          <li>📣 Organisation de mass-report / raids</li>
+          <li>🔞 Contenu illicite lié à des mineurs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 6 : OUTILS LÉGAUX              -->
+<!-- ─────────────────────────────────────── -->
+<section id="outils">
+  <div class="container">
+    <div class="section-label">06 — Outils</div>
+    <h2>Outils OSINT légaux &amp; recommandés</h2>
+    <p>Ces outils sont utilisés par des professionnels du renseignement, journalistes et chercheurs en sécurité dans un cadre légal. L'outil lui-même est neutre — c'est votre usage qui détermine la légalité.</p>
+
+    <div class="cards cards-3">
+      <div class="card reveal">
+        <div class="badge badge-cyan">🌐 Web / Domaines</div>
+        <h3>Reconnaissance web</h3>
+        <p>Outils pour analyser des sites, domaines et infrastructures internet.</p>
+        <div>
+          <span class="tool-tag">Shodan</span>
+          <span class="tool-tag">Censys</span>
+          <span class="tool-tag">WHOIS</span>
+          <span class="tool-tag">DNSdumpster</span>
+          <span class="tool-tag">BuiltWith</span>
+          <span class="tool-tag">Wayback Machine</span>
+          <span class="tool-tag">Subdomain Finder</span>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="badge badge-cyan">👤 Réseaux sociaux</div>
+        <h3>SOCMINT</h3>
+        <p>Recherche sur les réseaux sociaux — Social Media Intelligence.</p>
+        <div>
+          <span class="tool-tag">Sherlock</span>
+          <span class="tool-tag">Maigret</span>
+          <span class="tool-tag">Social Search</span>
+          <span class="tool-tag">TweetDeck</span>
+          <span class="tool-tag">Instaloader</span>
+          <span class="tool-tag">Namecheckr</span>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="badge badge-cyan">🖼️ Images &amp; Géo</div>
+        <h3>Images &amp; Géolocalisation</h3>
+        <p>Vérification d'images, reverse image search, EXIF et géolocalisation.</p>
+        <div>
+          <span class="tool-tag">Google Lens</span>
+          <span class="tool-tag">TinEye</span>
+          <span class="tool-tag">ExifTool</span>
+          <span class="tool-tag">Google Earth</span>
+          <span class="tool-tag">Yandex Images</span>
+          <span class="tool-tag">GeoHints</span>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="badge badge-cyan">📧 Emails &amp; Identité</div>
+        <h3>Vérification d'emails</h3>
+        <p>Recherche et vérification d'adresses email, fuite de données.</p>
+        <div>
+          <span class="tool-tag">Hunter.io</span>
+          <span class="tool-tag">Have I Been Pwned</span>
+          <span class="tool-tag">TheHarvester</span>
+          <span class="tool-tag">Holehe</span>
+          <span class="tool-tag">EmailRep</span>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="badge badge-cyan">🏢 Entreprises</div>
+        <h3>Intelligence économique</h3>
+        <p>Registres officiels, Kbis, dirigeants, bilans financiers publics.</p>
+        <div>
+          <span class="tool-tag">INPI</span>
+          <span class="tool-tag">Societe.com</span>
+          <span class="tool-tag">BODACC</span>
+          <span class="tool-tag">Pappers.fr</span>
+          <span class="tool-tag">OpenCorporates</span>
+          <span class="tool-tag">ICIJ OffshoreLeaks</span>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="badge badge-cyan">🛠️ Frameworks</div>
+        <h3>Plateformes tout-en-un</h3>
+        <p>Frameworks qui regroupent et automatisent de nombreux outils OSINT.</p>
+        <div>
+          <span class="tool-tag">Maltego</span>
+          <span class="tool-tag">SpiderFoot</span>
+          <span class="tool-tag">Recon-ng</span>
+          <span class="tool-tag">OSINT Framework</span>
+          <span class="tool-tag">Trace Labs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="success-box" style="margin-top:1.5rem">
+      <div class="wi">💡</div>
+      <p><strong>Conseil :</strong> commencez par <a href="https://osintframework.com" target="_blank" rel="noopener">osintframework.com</a> — c'est un annuaire interactif de tous les outils OSINT classés par catégorie, entièrement gratuit. C'est la référence mondiale pour débuter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 7 : FAQ                        -->
+<!-- ─────────────────────────────────────── -->
+<section id="faq">
+  <div class="container">
+    <div class="section-label">07 — FAQ</div>
+    <h2>Questions fréquentes</h2>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Puis-je faire de l'OSINT sur n'importe qui ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p>Non. Techniquement possible ne veut pas dire légalement autorisé. Vous pouvez légalement faire des recherches sur des <strong>personnalités publiques</strong> (politiciens, PDG, personnalités médiatiques) dans le cadre de leur vie publique. En revanche, cibler une <strong>personne privée</strong> sans motif légitime (journalisme d'investigation, sécurité informatique autorisée, enquête judiciaire) peut constituer une atteinte à la vie privée au sens de l'article 226-1 du Code pénal.</p>
+        <p>La règle : <strong>plus la personne est privée, plus la justification doit être solide.</strong></p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Est-ce que chercher quelqu'un sur Google c'est de l'OSINT ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p>Oui, au sens strict du terme, c'est une forme très basique d'OSINT. Rechercher le nom de quelqu'un sur Google, c'est consulter des sources ouvertes. Ce n'est pas illégal en soi. L'OSINT devient problématique quand il y a <strong>agrégation systématique</strong>, <strong>profiling</strong> poussé, ou quand les résultats sont utilisés pour nuire.</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Les outils OSINT sont-ils légaux à télécharger et utiliser ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p>Oui, les outils OSINT (Maltego, Sherlock, SpiderFoot, etc.) sont légaux à télécharger et utiliser en France. Ce sont des logiciels neutres, comme un couteau : c'est l'usage qui détermine la légalité. Les utiliser sur vos propres systèmes, dans un cadre professionnel autorisé, ou pour du journalisme d'investigation est tout à fait légal.</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        La CNIL peut-elle me poursuivre pour avoir fait de l'OSINT ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p>La CNIL (Commission Nationale de l'Informatique et des Libertés) peut intervenir si vous traitez des données personnelles de citoyens européens de manière non conforme au RGPD. En pratique, la CNIL cible surtout les <strong>entreprises et organisations</strong>, pas les individus dans leurs recherches personnelles. Mais si vous créez une base de données sur des personnes, l'agressez, ou traitez des données sensibles sans base légale, vous vous exposez à des poursuites. La CNIL dispose de pouvoirs de sanction allant jusqu'à <strong>20 millions d'€ ou 4% du CA mondial</strong>.</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Quelle est la différence entre OSINT et hacking ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p><strong>L'OSINT ne nécessite aucune intrusion dans un système.</strong> Il se limite strictement aux informations publiquement accessibles. Le hacking (au sens juridique : accès non autorisé à un système) implique de franchir des barrières d'accès. Un pentest (test d'intrusion) commence souvent par une phase OSINT légale, mais la phase d'exploitation qui suit nécessite une <strong>autorisation écrite explicite</strong> du propriétaire du système. L'OSINT sans intrusion = légal. L'intrusion = illégale sans autorisation.</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Peut-on faire de l'OSINT pour retrouver une personne disparue ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p>Oui, et c'est même l'un des usages les plus nobles de l'OSINT. Des organisations comme <strong>Trace Labs</strong> organisent des CTF (Capture The Flag) humanitaires où des volontaires utilisent leurs compétences OSINT pour aider à retrouver des personnes disparues, en partenariat avec des associations et parfois des polices. En France, vous pouvez signaler des disparitions à <strong>116 000</strong> (numéro national enfants disparus) ou collaborer avec des associations agréées.</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Pourquoi Bellingcat est-il légal alors qu'il fait de l'OSINT très poussé ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p><strong>Bellingcat</strong> est un collectif de journalisme d'investigation reconnu internationalement. Sa légalité repose sur plusieurs piliers : (1) il cible des <strong>intérêts publics majeurs</strong> (crimes de guerre, corruption d'État, désinformation), (2) il dispose de la <strong>protection du droit de la presse</strong>, (3) il travaille sur des <strong>personnalités publiques et acteurs étatiques</strong>, pas des citoyens ordinaires, (4) il respecte des standards éthiques rigoureux. Le journalisme d'investigation bénéficie de protections légales spécifiques qui ne s'appliquent pas au grand public.</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion(this)">
+        Existe-t-il des formations OSINT légales et reconnues ?
+        <span class="accordion-icon">+</span>
+      </button>
+      <div class="accordion-body">
+        <p>Oui ! L'OSINT est enseigné dans des cursus professionnels reconnus. En France : formations en <strong>intelligence économique</strong> (Master IE à l'IHEDN, EGE...), certifications en <strong>cybersécurité</strong> (OSCP, CEH incluent l'OSINT), formations ANSSI. Internationalement : <strong>OSINT Curious</strong>, <strong>TraceLabs</strong>, <strong>Bellingcat workshops</strong>. Des plateformes comme TryHackMe ou HTB ont des parcours OSINT. Des compétitions CTF incluent des challenges OSINT 100 % légaux.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────────────────── -->
+<!-- SECTION 8 : SOURCES OFFICIELLES        -->
+<!-- ─────────────────────────────────────── -->
+<section id="sources">
+  <div class="container">
+    <div class="section-label">08 — Sources officielles</div>
+    <h2>Sources &amp; références officielles</h2>
+    <p>Toutes les informations de ce site sont basées sur des sources primaires. Voici les références complètes :</p>
+
+    <h3 style="margin-bottom:1rem; margin-top:1.5rem">🏛️ Textes de loi &amp; autorités françaises</h3>
+    <ul class="source-list">
+      <li>
+        <div class="src-icon">📜</div>
+        <div>
+          <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006417970" target="_blank" rel="noopener">Code pénal — Art. 226-1 : Atteinte à la vie privée</a>
+          <span>Legifrance.gouv.fr — Texte officiel intégral</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">📜</div>
+        <div>
+          <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000030939438" target="_blank" rel="noopener">Code pénal — Art. 323-1 : Accès frauduleux à un système informatique</a>
+          <span>Legifrance.gouv.fr — Texte officiel</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">🛡️</div>
+        <div>
+          <a href="https://www.cnil.fr/fr/reglement-europeen-protection-donnees" target="_blank" rel="noopener">CNIL — Règlement Général sur la Protection des Données (RGPD)</a>
+          <span>CNIL.fr — Guide complet du RGPD en français</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">🛡️</div>
+        <div>
+          <a href="https://www.cnil.fr/fr/definition/donnee-personnelle" target="_blank" rel="noopener">CNIL — Définition : données personnelles</a>
+          <span>CNIL.fr — Ce qui constitue une donnée personnelle</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">🔒</div>
+        <div>
+          <a href="https://www.ssi.gouv.fr" target="_blank" rel="noopener">ANSSI — Agence Nationale de la Sécurité des Systèmes d'Information</a>
+          <span>ssi.gouv.fr — Autorité nationale en matière de cybersécurité</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">📖</div>
+        <div>
+          <a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000886460" target="_blank" rel="noopener">Loi Informatique et Libertés (1978 modifiée)</a>
+          <span>Legifrance.gouv.fr — Loi n°78-17 du 6 janvier 1978</span>
+        </div>
+      </li>
+    </ul>
+
+    <h3 style="margin-bottom:1rem; margin-top:2rem">🌍 Sources internationales &amp; organisations</h3>
+    <ul class="source-list">
+      <li>
+        <div class="src-icon">🔍</div>
+        <div>
+          <a href="https://bellingcat.com" target="_blank" rel="noopener">Bellingcat — Collectif de journalisme OSINT</a>
+          <span>Référence mondiale du journalisme d'investigation par OSINT</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">🌐</div>
+        <div>
+          <a href="https://osintframework.com" target="_blank" rel="noopener">OSINT Framework — Répertoire complet d'outils</a>
+          <span>osintframework.com — L'annuaire de référence des outils OSINT</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">🕵️</div>
+        <div>
+          <a href="https://www.tracelabs.org" target="_blank" rel="noopener">Trace Labs — OSINT humanitaire (personnes disparues)</a>
+          <span>tracelabs.org — CTF humanitaires, usage éthique de l'OSINT</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">🔐</div>
+        <div>
+          <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned — Vérification de fuites de données</a>
+          <span>haveibeenpwned.com — Outil de Troy Hunt, référence pour les leaks</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">📊</div>
+        <div>
+          <a href="https://www.europol.europa.eu/publications-events/publications/internet-organised-crime-threat-assessment-iocta-2023" target="_blank" rel="noopener">Europol — Internet Organised Crime Threat Assessment (IOCTA)</a>
+          <span>Rapport annuel sur les menaces cybercriminelles</span>
+        </div>
+      </li>
+    </ul>
+
+    <h3 style="margin-bottom:1rem; margin-top:2rem">🎮 Ressources d'apprentissage éthique</h3>
+    <ul class="source-list">
+      <li>
+        <div class="src-icon">🎓</div>
+        <div>
+          <a href="https://tryhackme.com" target="_blank" rel="noopener">TryHackMe — Plateforme d'apprentissage cybersécurité</a>
+          <span>Parcours OSINT légaux en environnements simulés</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">📝</div>
+        <div>
+          <a href="https://www.osintcurious.com" target="_blank" rel="noopener">OSINT Curious — Communauté et ressources</a>
+          <span>Newsletter, podcasts et webinars sur l'OSINT éthique</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">📱</div>
+        <div>
+          <a href="https://discord.com/guidelines" target="_blank" rel="noopener">Discord — Community Guidelines officielles</a>
+          <span>Les règles exactes de Discord sur le doxxing et le harcèlement</span>
+        </div>
+      </li>
+      <li>
+        <div class="src-icon">📱</div>
+        <div>
+          <a href="https://discord.com/terms" target="_blank" rel="noopener">Discord — Terms of Service</a>
+          <span>Conditions d'utilisation complètes de Discord</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="warning-box" style="margin-top:2rem">
+      <div class="wi">📋</div>
+      <p><strong>Note légale :</strong> Ce site est fourni à titre informatif uniquement. Il ne constitue pas un avis juridique. Pour toute question légale spécifique, consultez un avocat spécialisé en droit numérique. Les lois évoluent — vérifiez toujours les textes en vigueur sur Legifrance.gouv.fr.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">OSINT·FR</div>
+    <p>Guide de référence sur l'OSINT en langue française — Sources : Legifrance, CNIL, ANSSI, OTAN, Europol</p>
+    <div class="footer-legal">
+      Ce site est informatif et non commercial. Aucune donnée personnelle n'est collectée. Hébergement statique. Contenu sous licence CC BY-NC-SA 4.0.
+      <br>En cas d'urgence liée à du harcèlement ou du doxxing : <strong>portez plainte au commissariat</strong> ou appelez le <strong>3018</strong> (harcèlement numérique, numéro national).
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Accordion
+  function toggleAccordion(btn) {
+    const body = btn.nextElementSibling;
+    const isOpen = body.classList.contains('open');
+    document.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.accordion-trigger').forEach(t => t.classList.remove('active'));
+    if (!isOpen) {
+      body.classList.add('open');
+      btn.classList.add('active');
+    }
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Terminal typewriter
+  const cmds = [
+    'recherche --cible="jean.dupont" --sources=social',
+    'whois example.fr | grep owner',
+    'shodan search "apache" --country=FR',
+    'exiftool photo.jpg | grep GPS',
+    'python3 sherlock.py username',
+  ];
+  let ci = 0, ti = 0;
+  const cursor = document.querySelector('.terminal-cursor');
+  const cmdLine = document.querySelector('.terminal-line:last-child .terminal-cursor');
+
+  // Simple rotating command display
+  function rotateCmd() {
+    const lines = document.querySelectorAll('.terminal-line');
+    if (lines.length > 1) {
+      const lastLine = lines[lines.length - 1];
+      const cmdSpan = lastLine.querySelector('.cmd');
+      if (cmdSpan) {
+        ci = (ci + 1) % cmds.length;
+        cmdSpan.textContent = cmds[ci];
+      }
+    }
+  }
+
+  // Add cmd span to last terminal line
+  const lastLine = document.querySelector('.terminal-line:last-child');
+  if (lastLine) {
+    const cmdSpan = document.createElement('span');
+    cmdSpan.className = 'cmd';
+    cmdSpan.textContent = cmds[0];
+    lastLine.insertBefore(cmdSpan, lastLine.querySelector('.terminal-cursor'));
+    lastLine.querySelector('.prompt').textContent = '$ ';
+    setInterval(rotateCmd, 2500);
+  }
+</script>
+
+</body>
+</html>
